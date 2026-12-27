@@ -1,0 +1,222 @@
+---
+title: Infrared Film Without Infrared
+image: /images/infrared-film-og.png
+description: Faking infrared film from an ordinary photo, which has no infrared in it. Why leaves glow and a green car does not, the guess my film simulator makes, where it breaks, and what happened when I checked it against real infrared photos.
+excerpt: Making infrared film out of an ordinary photo, which has no infrared in it - and why a green car is the hard part.
+pubDate: 'Dec 22 2026'
+---
+import FilmDemo from "../../components/blog/film/FilmDemo.astro";
+
+After <a class="internal-link" href="/blog/film-grain-is-not-noise">the film grain post</a> I had a simulator that develops a photo one silver crystal at a time. Which got me thinking: if I own the crystals, I also own what they are sensitive to. So could I load it with infrared film? The kind where trees come out white and the sky black, and on the color version, Kodak Aerochrome, everything that grows turns pink. Why? - Why not? Let's do it.
+
+There is one small problem, and it is this whole post: a photo has no infrared in it. Here is where I got to anyway. Drag the line, switch the film, or open a photo of your own (it stays in your browser).
+
+<FilmDemo demo="infrared">A tree on infrared film</FilmDemo>
+
+## The Camera Threw It Away
+
+The annoying part is that the camera did see the infrared. Silicon sensors are sensitive well past red, so much that every camera has a filter in front of its sensor (a "hot mirror") that lets only visible light through. Without it the colors would come out wrong. People who shoot infrared digitally have that filter taken out of their camera.
+
+I have a JPEG. Three numbers per pixel - red, green, blue - and the film wants a fourth one that was never written down. So the fourth number has to be a guess, and to guess well we need to know what infrared film actually sees.
+
+## Why Trees Are Pink
+
+Robert W. Wood published the first infrared photographs <a class="external-link" href="https://en.wikipedia.org/wiki/Infrared_photography" target="_blank">in 1910</a>: foliage nearly white, blue sky nearly black. Both have a plain physical reason.
+
+A leaf is green because chlorophyll absorbs blue and red light and leaves some of the green. Not much of it, a leaf is a pretty dark thing. But just past red, around 700 nm, chlorophyll stops absorbing and goes almost transparent, and the inside of the leaf - cell walls with air between them - scatters that light right back out. Between 680 and 730 nm a leaf goes from reflecting about 5% to about 50%. It is called the <a class="external-link" href="https://en.wikipedia.org/wiki/Red_edge" target="_blank">red edge</a>, and it is so typical of plants that astronomers want to look for it on other planets.
+
+The sky goes the other way. It is blue because air scatters short waves far more than long ones, by the fourth power of the wavelength. Go from blue at 450 nm to infrared at 850 nm and less than a tenth is left.
+
+Pick a material below. The curve is how much light it sends back at each wavelength, the bands are what a camera's three channels and an infrared film take in, and the swatches are what comes out. The curves are sketched from typical ones, not measured.
+
+<FilmDemo demo="spectra">What a thing sends back, and what film makes of it</FilmDemo>
+
+Black-and-white infrared film sees the band on the right and nearly nothing else: the leaf is bright, the sky is dark. Aerochrome is the clever one. It has three layers like any color film, but each is moved one band over, so infrared shows as red, red as green and green as blue. A leaf has lots of infrared, hardly any red and a little green. That makes a lot of red and a little blue. Pink.
+
+## A Green Car Is Not a Leaf
+
+Now switch between **Leaf** and **Green paint**. The two curves are the same up to 690 nm, so the photo shows the same green. Then the leaf jumps and the paint stays down. On Aerochrome the tree is pink and the car is a dull gray-blue.
+
+That difference is why the film exists. Kodak made it for the US military <a class="external-link" href="https://en.wikipedia.org/wiki/Infrared_photography#Color_infrared" target="_blank">during World War II</a> as a camouflage detection film: green paint matches foliage to the eye and on normal film, and on this one it sticks out.
+
+And it is exactly my problem, backwards. The film can tell a leaf from paint because it gets the infrared. I am handed two identical greens and have to say which one had it. From the pixel alone nobody can. The information is not there.
+
+My takeaways so far are:
+
+1. The photo has three numbers per pixel and infrared film needs a fourth.
+2. That fourth number depends on what a thing is made of, not on its color.
+3. Two things of the same color can have completely different infrared.
+
+So this can not be solved exactly. It can only be guessed, and the game is how good the guess gets.
+
+## Guess One: Follow the Slope
+
+The first guess needs no knowledge of the world at all. Most spectra are smooth, so look at how a pixel goes from green to red and carry on in that direction. The simplified code appears as follows:
+
+```javascript
+// more red than green: it keeps rising into the infrared. less: it keeps falling
+const slope = clamp(((r + 0.01) / (g + 0.01)) ** 3, 0.05, 1.4);
+let infrared = r * slope;
+```
+
+A blue sky has less red than green, so it falls to nearly nothing, and the power of three makes it fall about as fast as a real clear sky does. Clouds are flat, so they stay white. Skin, sand and brick have more red than green and come out a little lighter than they look, which is also right. Here is that rule alone on the tree:
+
+<FilmDemo demo="guess">The guessed infrared, rule by rule</FilmDemo>
+
+The sky is fine. The tree is a black hole. A leaf has less red than green too, so the rule sends it down, when in truth it is the biggest jump in the whole picture. The red edge is not smooth, and no amount of staring at a slope will find it.
+
+## Guess Two: Green Means Leaf
+
+So the second rule is knowledge about the world, hard-coded. If green stands clearly over both red and blue, call it a leaf and give it four times its green:
+
+```javascript
+const greenness = (g - Math.max(r, b)) / (r + g + b);
+const leaf = clamp((greenness - 0.03) / 0.12, 0, 1);
+infrared += leaf * (4 * g - infrared);
+```
+
+Switch the demo above to **Leaves** to see what the rule picks, then to **Both**. That is the whole trick behind the picture at the top, and on a tree in a field it holds up better than it has any right to.
+
+It is also the camouflage problem again, and I am on the losing side of it. Here are the five materials from before - what the photo shows, what infrared film would see, and what my guess makes of the photo:
+
+<FilmDemo demo="verdict">The guess against the film</FilmDemo>
+
+Four out of five. The paint is the same green as the leaf, so the guess makes it just as bright. And it is not only paint. This is every color there is, and the infrared the two rules give it:
+
+<FilmDemo demo="colors">Every color, as the guess sees it</FilmDemo>
+
+The hard-edged white block under the greens is everything I call a leaf: a green car, a green door, a green jacket. Open a photo with something green and man-made in the first demo and you will find it in seconds.
+
+## What Could Actually Fix It
+
+These are the ideas I had, cheapest first.
+
+**Ask.** A brush that says "this is not a leaf". The least clever idea on the list, and the only one that is always right.
+
+**Look around the pixel.** A color is ambiguous, a neighborhood much less so. Foliage is a mess of tiny highlights and shadows. A car is a smooth gradient with one sharp reflection. How rough the green is could turn the leaf rule up or down.
+
+**Know what things are.** Segmentation models label every pixel of a photo - tree, grass, sky, car, person, road - and the small ones run in a browser. With a label I do not need a rule. I can look the material up in a library of measured spectra and use its real curve, and the film's layers do the rest, the same way they handle visible light.
+
+**Learn it from pairs.** There are photos where the fourth number was written down. EPFL published <a class="external-link" href="https://www.epfl.ch/labs/ivrl/research/downloads/rgb-nir-scene-dataset/" target="_blank">477 scenes</a> shot twice, once in color and once in near infrared. And earth observation satellites carry a near infrared band next to red, green and blue, precisely to look at plants. A small network trained on pairs like these would pick up the roughness trick and the label trick on its own, plus the ones I have not thought of.
+
+**Use the physics still in the photo.** Infrared cuts through haze, and haze can be measured in a photo: far things are paler and bluer. Estimate it, take it out of the infrared only, and distant hills come out crisp, like they do on the real film. Shadows under a blue sky are lit by blue light, so in infrared they should go much darker. The slope rule already does that one by accident, because shadows are bluer.
+
+My bet is on the labels, with the slope rule as the fallback and the brush for whatever is left.
+
+## Guess Three: Ask What It Is
+
+I could not leave it there, so I built the one I bet on.
+
+It needs no training. There are small networks that label every pixel of a photo, and <a class="external-link" href="https://huggingface.co/nvidia/segformer-b0-finetuned-ade-512-512" target="_blank">SegFormer-B0</a> is one of them: a 15 MB file that knows 150 kinds of things, from tree and grass to car, door and person. It looks at the photo squeezed down to 512 by 512 pixels and answers on a grid of 128 by 128 cells, each one saying how sure it is about every one of the 150.
+
+I do not need 150 answers. I need one: is this a plant? So I add up tree, grass, plant, flower, palm, field and hill. Ground is the tricky one. Earth, rock, mountain and path are bare in one photo and overgrown in the next, so they count only where the pixel is green. That gives one number per cell. Drag the line to see what is left of a photo:
+
+<FilmDemo demo="plants">What the network takes for plants</FilmDemo>
+
+The network does not have to draw the leaves, the color rule still does that. It only gets a veto:
+
+```javascript
+// grows: 0 on the car, 1 in the forest
+infrared += leaf * grows * (4 * g - infrared);
+```
+
+A green pixel on the car has `leaf = 1` and `grows = 0`. It falls back to the slope rule, which makes it as dark as paint is. Here are the same photos on infrared film, the color rule alone on the left:
+
+<FilmDemo demo="veto">The color rule, with and without the veto</FilmDemo>
+
+The car goes from pink to blue, and I was happy with that until I zoomed in.
+
+Look at the back of the car. The edges of the network's answer are soft, a cell of that grid is several pixels wide, and its border runs a little inside the car. That strip of paint still glows, so the car has a pink rim. The door is worse. Next to the ivy the network calls a whole strip of the door a plant, and it is sure about it.
+
+## The Photo Knows Where Things End
+
+The network knows what things are. It does not know where they end. But the photo does, I just have to ask it the right way.
+
+Put a car half in shade. Its red, green and blue all drop, by the same factor. So how red stands to green, and how blue stands to green, stay what they were. Those two ratios are something like a fingerprint of the material: the paint has one, the leaves have another, and neither loses it in the shade.
+
+So every pixel asks the pixels around it that have its fingerprint: what did the network call you? If most of them say "not a plant", it gives in, even if the network said otherwise about that one pixel.
+
+```javascript
+// alike: what the pixels near me with my color were called, from -1 (no plant) to 1
+grows = sigmoid(network + 8 * alike);
+```
+
+Then everybody asks again, eight times over, so an answer can travel along a material. The rim of the car asks the rest of the car. The strip of door asks the rest of the door, and the door is mostly not a plant.
+
+Asking every pixel about every other pixel would take forever. The trick is to sort the pixels into a coarse grid first: where they are, their two ratios, and how bright they are. Pixels in the same cell are alike by definition, so a cell only has to keep two sums, and a pixel reads its answer from the cells around it. It is called a bilateral grid, and it turns the whole thing into about 50 milliseconds.
+
+<FilmDemo demo="edges">The network's answer, before and after asking the photo</FilmDemo>
+
+The rim is gone, and the border now runs around single leaves. Pick the door: the strip is gone too. What is left sits at the top, where leaves in the shade hang in front of paint that is just as dark and just as green. Same fingerprint, same place. For this trick that is one material.
+
+## Then I Checked Against Real Infrared
+
+All this time I had no idea if any of it was right. I only knew it looked like the pictures I had seen. But there are those 477 scenes from EPFL, each shot in color and in near infrared. So I ran my guess on the color photos and measured how far it lands from the real infrared, in stops, after lining up the exposure of each pair.
+
+1. Use the photo's brightness as the infrared, which is doing nothing: 0.76 stops off.
+2. Use its red channel: 0.74.
+3. My two rules: 0.80. With the network's veto: 0.81.
+
+My rules were worse than doing nothing.
+
+Here is what the photos said, and it took me a while to believe it:
+
+1. **Things that are not plants do not follow the slope.** Their infrared is about as bright as their red. The color of paint, cloth and print is a thin layer of dye, and most dyes let infrared through. There is a painted mural in the set, loud in color, and in infrared its blues and greens come out as the same light gray.
+2. **So the green car is not dark.** It is about as bright as its red, and a lime car has a lot of red. Blue was wrong too. The camouflage paint from earlier is the special case, not the rule.
+3. **My leaf rule missed most of the leaves.** Only one tree pixel in seven is green enough for it. The rest are in shade, or yellow, or dry, and they are all bright in infrared anyway. The network knows the whole tree is a tree.
+4. **The four was right.** A plant sends back about four times its green. The one number I had guessed well.
+
+So the network gets a bigger job. No more veto on a color rule. It picks between two rules, one for plants and one for everything else, and both come out of the photos by least squares:
+
+```javascript
+// all in stops: red and blue over green, the result over green too
+other = 0.89 * red - 0.30 * blue;
+plant = 1.92 + 0.15 * red - 0.32 * blue + 0.34 * leaf;
+infrared = green * 2 ** (other + grows * (plant - other));
+```
+
+I fitted them on half of the photos and tested on the other half: 0.54 stops off. That is still half a stop, but it is the first version that beats the red channel.
+
+<FilmDemo demo="measured">My two rules, and the two measured ones</FilmDemo>
+
+Whole trees glow now, not only their greenest leaves. Pick the jacket and look at the dry grass. The car turned pale lilac. I do not have that car's paint in infrared, so this is the average answer for things that are not plants. It looked wrong to me at first, and then I remembered that I have never seen a green car on this film.
+
+## Sky and Water
+
+Half a stop is not nothing, so I looked at where it goes. The biggest part was above my head. Real skies are about 0.4 stops darker in infrared than my guess, and water is off the same way.
+
+Both have a reason. The sky's is the one from the start of this post: air scatters short waves far more than long ones, and infrared is the longest wave in this story. Even a hazy white sky is darker in infrared than a white wall. Water is simpler. It swallows infrared.
+
+No color rule can know that. A blue wall and a blue sky are the same pixel. But the network has labels for sky and for water, and the trick with the color ratios draws their borders just like it does for plants. So each of them gets one number, and I fitted everything again:
+
+```javascript
+// sky and water: 0 to 1, from the network, like grows
+other = 0.69 * red - 0.10 * blue - 0.92 * sky - 0.82 * water;
+plant = 1.59 + 0.09 * red - 0.23 * blue + 0.42 * leaf;
+```
+
+Close to a stop darker, both of them. The other numbers moved a bit, because they no longer have to cover for the sky. On the test half that is 0.51 stops off, down from 0.54, and skies and water are no longer off in one direction.
+
+It also settles what I said about Guess One, that the sky is fine. It was not. The slope rule sent a clear blue sky almost five stops under its green. Measured, it is about two. The black skies looked right to me because that is how the famous infrared photos look. Two stops under, on a film as hard as that one, is still a dark sky.
+
+<FilmDemo demo="sky">Without and with a rule for sky and water</FilmDemo>
+
+Pick the black and white film and watch the sky behind the Beetle. Then pick the jacket on Aerochrome: the gray sky turns a little cyan. I did not expect that one. Less infrared means less red on this film, and the photos say a pale sky has less infrared than its gray lets on.
+
+## What Is Still Wrong
+
+It is still half a stop. Four numbers for plants, two for the sky and the water, two for everything else in the world, that is blunt. Fences, doors and bare earth come out darker than they should. Roads and paths come out brighter.
+
+The network is wrong sometimes, and now it matters in three ways instead of one. A wet road is water to it, so that road gets darker than a road should.
+
+Leaves in the shade in front of green paint are still one material. Telling those apart needs more than color.
+
+And the network does not run on this page. The demos above use the maps the app made for these four photos, and the demo at the top still has only my two rules. The network's weights are free for non-commercial use only, which is fine for my toy and not for an app you sell.
+
+The photos are from Unsplash: the Audi by <a class="external-link" href="https://unsplash.com/photos/Hl5WYiziZ3g" target="_blank">Martin Katler</a>, the Beetle by <a class="external-link" href="https://unsplash.com/photos/6GuXYlEI4xs" target="_blank">Kevin Woblick</a>, the jacket by <a class="external-link" href="https://unsplash.com/photos/1UtbQbsmUhw" target="_blank">Super Straho</a> and the door by <a class="external-link" href="https://unsplash.com/photos/green-door-with-green-ivy-plant-VJp1F9-HuA4" target="_blank">Anthony Tuil</a>.
+
+## The End
+
+Both films are in Film Developer now, next to the ones from the first post, and the grain is still made of crystals. The guess started as two rules I made up. It ended as a handful of numbers I measured, a network that says which of them apply, and the photo itself saying where.
+
+If you find a photo that fools it badly, open it in the demo at the top and tweet (X?) me the result <a class="external-link" href="https://x.com/devslovecoffee" target="_blank">@devslovecoffee</a> ☕.
