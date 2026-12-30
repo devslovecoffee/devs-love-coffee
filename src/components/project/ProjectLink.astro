@@ -4,14 +4,18 @@ import { Image } from "astro:assets";
 const { title, description, url, image } = Astro.props;
 ---
 
-<a class="project" href={url}>
-  <div class="project__title-wrapper">
-    <h3 class="project__title-wrapper__title">{title}</h3>
+<a class="group relative" href={url}>
+  <div class="flex w-full items-baseline gap-(--space-2xs)">
+    <h3
+      class="font-display text-step-2 font-light leading-none text-primary md:after:absolute md:after:content-['↗'] md:after:text-step-1 md:after:opacity-0 md:after:transition-all md:after:duration-200 md:after:ease-easing md:group-hover:after:translate-x-1 md:group-hover:after:-translate-y-1 md:group-hover:after:opacity-100"
+    >
+      {title}
+    </h3>
   </div>
-  <div class="project__image-wrapper">
-    <div class="project__image-wrapper__container">
+  <div class="mt-(--space-s) flex justify-end">
+    <div class="relative">
       <Image
-        class="project__image-wrapper__container__image"
+        class="max-h-[300px] w-auto transition-all duration-200 ease-easing group-hover:rounded-(--space-l)"
         src={image}
         alt={title}
         width={1200}
@@ -19,91 +23,5 @@ const { title, description, url, image } = Astro.props;
       />
     </div>
   </div>
-  <p class="project__description">{description}</p>
+  <p class="pt-(--space-s) text-step-1 text-secondary">{description}</p>
 </a>
-<style lang="scss">
-  .project {
-    // text-decoration: none;
-    transition: 0.2s ease;
-    position: relative;
-
-    &:hover {
-      .project__image-wrapper__container__image {
-        border-radius: var(--space-l);
-      }
-
-      .project__title-wrapper__title:after {
-        transform: translate(4px, -4px);
-        opacity: 1;
-      }
-    }
-
-    &__title-wrapper {
-      width: 100%;
-      display: flex;
-      align-items: baseline;
-      gap: var(--space-2xs);
-
-      @media (min-width: 768px) {
-        flex-direction: row;
-      }
-
-      &__title {
-        color: var(--color-primary);
-        line-height: 1;
-        font-size: var(--step-2);
-        font-family: var(--font-display);
-        font-weight: 300;
-
-        @media (min-width: 768px) {
-          &:after {
-            position: absolute;
-            content: "↗";
-            font-size: var(--step-1);
-            color: var(--color-primary);
-            transition: all 0.2s var(--easing);
-            transform: translate(0, 0);
-            opacity: 0;
-          }
-        }
-      }
-
-      &__date {
-        margin: 0;
-        color: var(--color-secondary);
-        flex-shrink: 0;
-      }
-    }
-
-    &__image-wrapper {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: var(--space-s);
-
-      &__container {
-        position: relative;
-
-        &__image {
-          max-height: 300px;
-          width: auto;
-          transition: all 0.2s var(--easing);
-        }
-
-        &__shadow {
-          transition: all 0.2s var(--easing);
-        }
-      }
-    }
-
-    &__description {
-      padding-top: var(--space-s);
-      margin: 0;
-      color: var(--color-secondary);
-      font-size: var(--step-1);
-    }
-
-    hr {
-      margin: var(--space-3xs) 0 0;
-    }
-  }
-</style>
