@@ -3,21 +3,21 @@ title: Film Grain Is Not Noise
 image: /images/film-grain-og.png
 description: How I simulate film by developing a photo one silver crystal at a time instead of putting noise on top of it. With live demos of the crystals, the fit that runs film backwards, and the shortcut that makes it fast.
 excerpt: Developing photos on simulated film, one silver crystal at a time - and why that beats a noise layer.
-pubDate: 'Dec 21 2026'
+pubDate: 'Dec 30 2026'
 ---
 import FilmDemo from "../../components/blog/film/FilmDemo.astro";
 
-Every photo app has a "film grain" slider. Under the hood it is almost always the same trick: take a texture of noise, put it over the photo, set the blend mode to overlay. It looks fine on a thumbnail, and it has always bugged me a little, because that is not what grain is. On film there is no picture under the grain. The grain is the picture.
+Every photo app has a "film grain" slider. Under the hood it is almost always the same trick: take a texture of noise, put it over the photo, set the blend mode to overlay. It looks fine on a thumbnail, but that is not what grain is. On film there is no picture under the grain. The grain IS the picture!
 
-Then I got an idea: what if I skipped the noise layer and simulated the film itself - every single silver crystal of it? Expose the crystals to the photo, develop them, print the result. Why? - Why not? I have been building that as a desktop app called Film Developer, and this post is how it works. Here is a photo coming up in the developer:
+After thinking about this for too long a time I realized that with the current state of coding agents, I can just do this in like 10 minutes. So I did. The basic idea is to skip the noise layer altogether, and simulate the film itself - every single silver crystal. This way I can virtually expose the crystals to the photo, develop them, print the result. For reference, here is a photo coming up in the developer:
 
 <FilmDemo demo="develop">The photo in the developer. Photo by Maarten van den Heuvel, from Unsplash</FilmDemo>
 
-Everything in this post runs live in your browser, on a piece of simulated film about 6.5 mm wide. The app does a whole 35mm frame, which is 1.4 billion crystals, in a compute shader on the GPU. Your browser gets a few hundred lines of JavaScript and a much smaller negative.
+Everything in this post runs live in your browser, on a piece of simulated film about 6.5 mm wide. The app (will get to that) does a whole 35mm frame, which is 1.4 billion crystals, in a compute shader on the GPU. Your browser gets a few hundred lines of JavaScript and a much smaller negative.
 
 ## Picking Up Where the Sensor Left Off
 
-If you have not read Bartosz Ciechanowski's <a class="external-link" href="https://ciechanow.ski/cameras-and-lenses/" target="_blank">Cameras and Lenses</a>, go do that first, I will wait. In it he writes: "For better or for worse, I'm not going to discuss analog devices". Fair enough. This post is the detour he did not take.
+If you have not read Bartosz Ciechanowski's <a class="external-link" href="https://ciechanow.ski/cameras-and-lenses/" target="_blank">Cameras and Lenses</a>, go do that first. In it he writes: "For better or for worse, I'm not going to discuss analog devices". Fair enough. This post is the detour he did not take.
 
 Film is a thin layer of gelatin with crystals of silver halide scattered through it. A crystal does three things in its life. It catches photons. If it caught enough of them, the developer turns it into a grain of black silver. And that grain then blocks light, which is what makes it a picture.
 
@@ -68,13 +68,13 @@ Time for the comparison I promised. To be fair to the noise layer, I gave it the
 
 <FilmDemo demo="overlay">A noise layer against crystals</FilmDemo>
 
-At a first look they are closer than I would like. Now move the sliders and watch the left side fall behind. Give the film more **Development** and the grain on the right gets rougher together with the contrast, because the same crystals are doing both. Take the **Exposure** down a few stops and it thins out in the shadows, where hardly a crystal developed. The noise layer has no idea any of that happened. It is the same plate at every setting.
+At a first look they are closer than I would like. Now move the sliders and watch the left side fall behind. Give the film more **Development** and the grain on the right gets rougher together with the contrast, because the same crystals are doing both. Take the **Exposure** down a few stops and it thins out in the shadows, where not many crystals developed. The noise layer has no idea any of that happened. It is the same plate at every setting.
 
 The difference is easier to see on a strip that goes from black to white. Under the two strips is the strength of the grain in each tone, measured from the strips themselves:
 
 <FilmDemo demo="ramp">How strong the grain is in each tone</FilmDemo>
 
-Overlay is a formula: it fades the noise out towards black and towards white and peaks in the middle, always, symmetrically. The crystals draw a different shape and it moves when you develop longer. My takeaways so far are:
+Overlay is a formula: it fades the noise out towards black and towards white and peaks in the middle, always, symmetrically. The crystals draw a different shape and it moves when you develop longer. What we can see based on this:
 
 1. Grain and tone come out of the same crystals. Change one and the other follows.
 2. A noise layer needs a second set of sliders to fake that, and somebody to move them.
@@ -84,9 +84,9 @@ Only one possible conclusion could have come out of this: the grain has to be ma
 
 ## Running Film Backwards
 
-There is a catch. Film changes the photo. It has its own curve, so what comes out is the film's idea of the picture, not mine. Sometimes I want the photo exactly as it is, only made of crystals - and then I want to ask what would have happened with one more stop of light.
+There is a catch. Film changes the photo. It has its own curve, so what comes out is the film's idea of the picture, not mine. Sometimes I want the photo exactly as it is, only made of crystals - and then I want to ask what would have happened with one more stop of light, or a different color temperature.
 
-For that I need the light that would have made this exact photo on this exact piece of film. So the app runs film backwards. It treats the photo as the finished print and solves for the light:
+For that I need the light that would have made this exact photo on this exact piece of film. So we try to run the film backwards to see the initial distribution of the undeveloped crystals. It treats the photo as the finished print and solves for the light:
 
 ```javascript
 let asked = densityThePhotoNeeds; // per pixel
@@ -131,11 +131,17 @@ That was the easy part. It looked like grain, and it was still not the same pict
 
 So where the light changes by more than a third of a stop between neighbors, the fast frame now works out the tone curve over the whole square between four pixel centers. Everywhere else the two ways agree and the cheap one will do.
 
-And now I have to come clean. Every photo above this point, except under the loupe and in the fit, was the fast version. Here it is next to the real thing, all the crystals placed, which takes your browser a couple of seconds:
+Every photo above this point (except under the loupe and in the fit) was the fast version. Here it is next to the real thing, all the crystals placed, which takes your browser a couple of seconds:
 
 <FilmDemo demo="fast">Every crystal against statistics</FilmDemo>
 
 The grain is not the same on both sides, and it should not be. Two pieces of the same film never have the same grain either. That gives an honest yardstick: the fast frame should be as far from the placed one as two placed films are from each other, and no further. On this demo the two prints are 11.2 levels apart and two placed films are 11.1, with the fast grain 101% as strong as the placed one.
+
+## Why It Is an App
+
+The demos on this page are JavaScript, but the real thing is a desktop app, and I went for that pretty much straight away. A whole frame of film is more than a billion crystals. I could see early that this much work on an image was going to need the GPU.
+
+The engine is written in Rust. It is fast, and the coding agents work with it nicely. It places the crystals in a compute shader through <a class="external-link" href="https://wgpu.rs" target="_blank">wgpu</a>, and <a class="external-link" href="https://tauri.app" target="_blank">Tauri</a> puts a window around it, so the sliders are still React.
 
 In the app, that change of exposure on the fine-grained film went from 16 seconds to 6 milliseconds, and a frame of video takes 30 to 45 ms instead of up to 8 seconds. The picture now follows the slider while you drag it and, if you ask for it, every crystal is placed once you let go. Where a grain does get as wide as a pixel - coarse film, small format, large scan - the shortcut switches itself off, because then single grains show and no statistic can fake those.
 
@@ -143,4 +149,4 @@ In the app, that change of exposure on the fine-grained film went from 16 second
 
 So that is film grain without a noise layer: a few billion crystals, three photons each, and a shortcut for when nobody is looking that closely. The app also does color, with three layers of dye clouds instead of silver, and halation, and slides. Those are stories for another post. One more is already written: I loaded the crystals with <a class="internal-link" href="/blog/infrared-film-without-infrared">infrared film</a>, which a photo has no light for.
 
-If you build something with this, or you are a chemist and my developer made you wince, tweet (X?) me <a class="external-link" href="https://x.com/devslovecoffee" target="_blank">@devslovecoffee</a> ☕.
+If you build something with this, or you are a chemist and my developer made you wince, let me know.

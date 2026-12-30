@@ -3,11 +3,11 @@ title: Infrared Film Without Infrared
 image: /images/infrared-film-og.png
 description: Faking infrared film from an ordinary photo, which has no infrared in it. Why leaves glow and a green car does not, the guess my film simulator makes, where it breaks, and what happened when I checked it against real infrared photos.
 excerpt: Making infrared film out of an ordinary photo, which has no infrared in it - and why a green car is the hard part.
-pubDate: 'Dec 22 2026'
+pubDate: 'Dec 31 2026'
 ---
 import FilmDemo from "../../components/blog/film/FilmDemo.astro";
 
-After <a class="internal-link" href="/blog/film-grain-is-not-noise">the film grain post</a> I had a simulator that develops a photo one silver crystal at a time. Which got me thinking: if I own the crystals, I also own what they are sensitive to. So could I load it with infrared film? The kind where trees come out white and the sky black, and on the color version, Kodak Aerochrome, everything that grows turns pink. Why? - Why not? Let's do it.
+After <a class="internal-link" href="/blog/film-grain-is-not-noise">the film grain post</a> I had a simulator that develops a photo one silver crystal at a time. Then I realized that once I have the crystals, I control everything from that point on, including what they are sensitive to. So I loaded it with infrared film - the kind where trees come out white and the sky black, and on the color version, Kodak Aerochrome, everything that grows turns pink.
 
 There is one small problem, and it is this whole post: a photo has no infrared in it. Here is where I got to anyway. Drag the line, switch the film, or open a photo of your own (it stays in your browser).
 
@@ -41,7 +41,7 @@ That difference is why the film exists. Kodak made it for the US military <a cla
 
 And it is exactly my problem, backwards. The film can tell a leaf from paint because it gets the infrared. I am handed two identical greens and have to say which one had it. From the pixel alone nobody can. The information is not there.
 
-My takeaways so far are:
+What we know so far:
 
 1. The photo has three numbers per pixel and infrared film needs a fourth.
 2. That fourth number depends on what a thing is made of, not on its color.
@@ -217,6 +217,6 @@ The photos are from Unsplash: the Audi by <a class="external-link" href="https:/
 
 ## The End
 
-Both films are in Film Developer now, next to the ones from the first post, and the grain is still made of crystals. The guess started as two rules I made up. It ended as a handful of numbers I measured, a network that says which of them apply, and the photo itself saying where.
+Both films are in the app now, next to the ones from the first post, and the grain is still made of crystals. The guess started as two rules I made up. It ended as a handful of numbers I measured, a network that says which of them apply, and the photo itself saying where.
 
-If you find a photo that fools it badly, open it in the demo at the top and tweet (X?) me the result <a class="external-link" href="https://x.com/devslovecoffee" target="_blank">@devslovecoffee</a> ☕.
+If you find a photo that fools it badly, let me know.
