@@ -1,8 +1,7 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import vercel from "@astrojs/vercel/static";
-import robotsTxt from "astro-robots-txt";
+import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
@@ -18,17 +17,11 @@ export default defineConfig({
     imageService: true,
   }),
   trailingSlash: "never",
+  // keep the spaces between inline elements, Astro 7 drops them by default
+  compressHTML: true,
   integrations: [
     mdx(),
     sitemap(),
-    robotsTxt({
-      policy: [
-        {
-          userAgent: "*",
-          disallow: ["/assets/**"],
-        },
-      ],
-    }),
   ],
   redirects: {
     "/bento-layouts-tilt-me": "/blog/bento-layouts-tilt-me",
@@ -39,8 +32,11 @@ export default defineConfig({
     "/projects": "/#index-projects",
     "/about": "/#index-about",
   },
-  outDir: "./.vercel/output/static",
   vite: {
     plugins: [tailwindcss()],
+    // without targets the CSS minifier keeps only -webkit-backdrop-filter, and Chrome loses the header blur
+    build: {
+      cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"],
+    },
   },
 });

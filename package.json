@@ -2,6 +2,9 @@
   "name": "devs-love-coffee",
   "type": "module",
   "version": "0.0.1",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -10,20 +13,15 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "^0.4.1",
-    "@astrojs/mdx": "^2.1.1",
-    "@astrojs/rss": "^4.0.5",
-    "@astrojs/sitemap": "^3.0.5",
-    "@astrojs/vercel": "^7.5.2",
-    "@tailwindcss/vite": "^4.1.7",
-    "@vercel/speed-insights": "^1.0.10",
-    "astro": "^4.3.3",
-    "astro-robots-txt": "^1.0.0",
-    "tailwindcss": "^4.1.7",
-    "typescript": "^5.3.3",
-    "utopia-core-scss": "^1.0.0"
-  },
-  "devDependencies": {
-    "sass": "^1.70.0"
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/vercel": "^12.0.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vercel/speed-insights": "^2.1.1",
+    "astro": "^7.5.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
   }
 }

@@ -1,37 +1,6 @@
-<button id="themeToggle" class="theme-toggle" name="Theme Toggle">
-    <span class="theme-toggle__filler"></span>
+<button id="themeToggle" class="group flex items-center py-(--space-xs) px-(--space-s) text-secondary" name="Theme Toggle">
+    <span class="relative inline-block size-6 rounded-full border-2 border-primary bg-background group-hover:bg-primary dark:group-hover:bg-(--arc-palette-background,var(--color-primary))"></span>
 </button>
-
-<style lang="scss">
-    .theme-toggle {
-        border: 0;
-        background: none;
-        padding: var(--space-xs) var(--space-s);
-        color: var(--color-secondary);
-        display: flex;
-        align-items: center;
-
-        &:hover {
-            .theme-toggle__filler {
-                background: var(--color-primary);
-
-              html[data-theme='dark'] & {
-                background: var(--arc-palette-background, var(--color-primary));
-              }
-            }
-        }
-
-        &__filler {
-            width: 24px;
-            height: 24px;
-            position: relative;
-            display: inline-block;
-            border: 2px solid var(--color-primary);
-            background: var(--color-background);
-            border-radius: 50%;
-        }
-    }
-</style>
 
 <script is:inline>
     const theme = (() => {
